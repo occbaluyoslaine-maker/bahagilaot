@@ -15,14 +15,15 @@ switch ($_SERVER['REQUEST_METHOD']) {
         }
 
         if ($user['role'] === 'owner') {
+            // owner: the trip must be HIS, then he sees every share
             $stmt = db()->prepare('SELECT 1 FROM trip WHERE trip_id = ? AND owner_id = ?');
             $stmt->execute([$trip_id, $user['id']]);
             $sql = 'SELECT crew.id, users.full_name, crew.role, crew.share_parts FROM crew JOIN users ON users.id = crew.crew_id WHERE crew.trip_id = ?';
             $params = [$trip_id];
         } else {
+            // crew: he must have joined, and sees ONLY his own share (rule 3)
             $stmt = db()->prepare('SELECT 1 FROM crew WHERE trip_id = ? AND crew_id = ?');
             $stmt->execute([$trip_id, $user['id']]);
-            // crew sees ONLY his own share (rule 3)
             $sql = 'SELECT crew.id, users.full_name, crew.role, crew.share_parts FROM crew JOIN users ON users.id = crew.crew_id WHERE crew.trip_id = ? AND crew.crew_id = ?';
             $params = [$trip_id, $user['id']];
         }
@@ -38,6 +39,7 @@ switch ($_SERVER['REQUEST_METHOD']) {
         foreach ($shares as &$s) {
             $s['share_amount'] = round((float)$s['share_parts'] * $summary['per_part'], 2);
         }
+        unset($s);
 
         json_out(['summary' => $summary, 'shares' => $shares]);
         break;
