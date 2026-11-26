@@ -31,6 +31,46 @@ switch ($_SERVER['REQUEST_METHOD']) {
         json_out($stmt->fetchAll());
         break;
 
+        case 'POST':
+        $owner = require_role('owner');
+        $in = json_in();
+        $trip_id = (int)($in['trip_id'] ?? 0);
+        $crew_id = (int)($in['crew_id'] ?? 0);
+        $role = trim($in['role'] ?? '');
+        $share_parts = $in['share_parts'] ?? '';
+
+        if ($trip_id <= 0 || $crew_id <= 0 || $role === '') {
+            json_out(['error' => 'trip_id, crew_id and role are required'], 422);
+        }
+        check_share_parts($share_parts);
+
+        // the trip must be one of HIS trips
+        $stmt = db()->prepare('SELECT 1 FROM trip WHERE trip_id = ? AND owner_id = ?');
+        $stmt->execute([$trip_id, $owner['id']]);
+        if (!$stmt->fetch()) {
+            json_out(['error' => 'Trip not found'], 404);
+        }
+
+        // the person being added must be a crew user
+        $stmt = db()->prepare('SELECT 1 FROM users WHERE id = ? AND role = ?');
+        $stmt->execute([$crew_id, 'crew']);
+        if (!$stmt->fetch()) {
+            json_out(['error' => 'crew_id must be a crew member'], 422);
+        }
+
+        // no duplicate on the same trip
+        $stmt = db()->prepare('SELECT 1 FROM crew WHERE trip_id = ? AND crew_id = ?');
+        $stmt->execute([$trip_id, $crew_id]);
+        if ($stmt->fetch()) {
+            json_out(['error' => 'This crew member is already on this trip'], 409);
+        }
+
+        $stmt = db()->prepare('INSERT INTO crew (trip_id, crew_id, role, share_parts) VALUES (?, ?, ?, ?)');
+        $stmt->execute([$trip_id, $crew_id, $role, $share_parts]);
+
+        json_out(['id' => (int)db()->lastInsertId()], 201);
+        break;    
+
     default:
         json_out(['error' => 'Method not allowed'], 405);
 }

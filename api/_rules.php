@@ -39,5 +39,12 @@ function check_expenses_total(int $trip_id, float $new_amount): void {
     
 }
 
+// Rule: share_parts must be a number above 0
+function check_share_parts($value): void {
+    if (!is_numeric($value) || $value <= 0) {
+        json_out(['error' => 'share_parts must be above 0'], 422);
+    }
+}
+
 
 
