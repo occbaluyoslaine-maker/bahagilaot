@@ -71,6 +71,55 @@ switch ($_SERVER['REQUEST_METHOD']) {
         json_out(['id' => (int)db()->lastInsertId()], 201);
         break;    
 
+        case 'PUT':
+        $owner = require_role('owner');
+        $id = (int)($_GET['id'] ?? 0);
+        if ($id <= 0) {
+            json_out(['error' => 'Crew row id is required, like crew.php?id=1'], 400);
+        }
+
+        // the row must belong to a trip of this owner
+        $stmt = db()->prepare('SELECT crew.* FROM crew JOIN trip ON trip.trip_id = crew.trip_id WHERE crew.id = ? AND trip.owner_id = ?');
+        $stmt->execute([$id, $owner['id']]);
+        $row = $stmt->fetch();
+        if (!$row) {
+            json_out(['error' => 'Crew row not found'], 404);
+        }
+
+        $in = json_in();
+        $role = trim($in['role'] ?? $row['role']);
+        $share_parts = $in['share_parts'] ?? $row['share_parts'];
+
+        if ($role === '') {
+            json_out(['error' => 'role cannot be empty'], 422);
+        }
+        check_share_parts($share_parts);
+
+        $stmt = db()->prepare('UPDATE crew SET role = ?, share_parts = ? WHERE id = ?');
+        $stmt->execute([$role, $share_parts, $id]);
+
+        json_out(['message' => 'Crew row updated']);
+        break;
+
+    case 'DELETE':
+        $owner = require_role('owner');
+        $id = (int)($_GET['id'] ?? 0);
+        if ($id <= 0) {
+            json_out(['error' => 'Crew row id is required, like crew.php?id=1'], 400);
+        }
+
+        $stmt = db()->prepare('SELECT crew.id FROM crew JOIN trip ON trip.trip_id = crew.trip_id WHERE crew.id = ? AND trip.owner_id = ?');
+        $stmt->execute([$id, $owner['id']]);
+        if (!$stmt->fetch()) {
+            json_out(['error' => 'Crew row not found'], 404);
+        }
+
+        $stmt = db()->prepare('DELETE FROM crew WHERE id = ?');
+        $stmt->execute([$id]);
+
+        json_out(['message' => 'Crew member removed from the trip']);
+        break;    
+
     default:
         json_out(['error' => 'Method not allowed'], 405);
 }
