@@ -46,5 +46,35 @@ function check_share_parts($value): void {
     }
 }
 
+// Key feature: compute the money split of one trip
+function compute_trip(int $trip_id): array {
+    $stmt = db()->prepare('SELECT catch_value, owner_percent FROM trip WHERE trip_id = ?');
+    $stmt->execute([$trip_id]);
+    $trip = $stmt->fetch();
+
+    $stmt = db()->prepare('SELECT COALESCE(SUM(amount), 0) FROM expenses WHERE trip_id = ?');
+    $stmt->execute([$trip_id]);
+    $expenses = (float)$stmt->fetchColumn();
+
+    $stmt = db()->prepare('SELECT COALESCE(SUM(share_parts), 0) FROM crew WHERE trip_id = ?');
+    $stmt->execute([$trip_id]);
+    $total_parts = (float)$stmt->fetchColumn();
+
+    $catch = (float)$trip['catch_value'];
+    $net = $catch - $expenses;                                  // step 1
+    $owner_amount = $net * (float)$trip['owner_percent'] / 100;   // step 2
+    $crew_pool = $net - $owner_amount;                              // step 3
+    $per_part = $total_parts > 0 ? $crew_pool / $total_parts : 0;  // step 4
+
+    return [
+        'catch_value'  => round($catch, 2),
+        'expenses'     => round($expenses, 2),
+        'net'          => round($net, 2),
+        'owner_amount' => round($owner_amount, 2),
+        'crew_pool'    => round($crew_pool, 2),
+        'total_parts'  => $total_parts,
+        'per_part'     => round($per_part, 2),
+    ];
+}
 
 
