@@ -1,0 +1,43 @@
+<?php
+declare(strict_types=1);
+require_once __DIR__ . '/_db.php';
+
+
+// Rule: owner_percent must be a number from 0 to 100
+function check_percent($value): void {
+    if (!is_numeric($value) || $value < 0 || $value > 100) {
+        json_out(['error' => 'owner_percent must be between 0 and 100'], 422);
+    }
+}
+
+// Rule: an amount must be a number above 0
+function check_amount($value): void {
+    if (!is_numeric($value) || $value <= 0) {
+        json_out(['error' => 'amount must be above 0'], 422);
+    }
+}
+
+
+// Rule: total expenses of a trip cannot be more than its catch value
+function check_expenses_total(int $trip_id, float $new_amount): void {
+    $stmt = db()->prepare('SELECT catch_value FROM trip WHERE trip_id = ?');
+    $stmt->execute([$trip_id]);
+    $catch = (float)$stmt->fetchColumn();
+
+    
+
+    $stmt = db()->prepare('SELECT COALESCE(SUM(amount), 0) FROM expenses WHERE trip_id = ?');
+    $stmt->execute([$trip_id]);
+    $total = (float)$stmt->fetchColumn();
+
+    
+
+    if ($total + $new_amount > $catch) {
+        json_out(['error' => 'Total expenses cannot be more than the catch value'], 409);
+    }
+
+    
+}
+
+
+

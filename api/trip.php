@@ -92,10 +92,6 @@ switch ($_SERVER['REQUEST_METHOD']) {
         json_out(['message' => 'Trip deleted']);
         break;
 
-        
-
-        
-
     default:
         json_out(['error' => 'Method not allowed'], 405);
 }
