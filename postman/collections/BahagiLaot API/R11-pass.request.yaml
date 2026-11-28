@@ -1,0 +1,9 @@
+$kind: http-request
+url: http://localhost/it304-3c-baluyos-laine-joy/api/shares.php?trip_id=1
+method: GET
+queryParams:
+  trip_id: "1"
+body:
+  type: json
+  content: //the shares are computed by PHP, view
+order: 3000

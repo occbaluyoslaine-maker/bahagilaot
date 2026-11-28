@@ -1,0 +1,10 @@
+$kind: http-request
+url: http://localhost/it304-3c-baluyos-laine-joy/api/expenses.php?trip_id=2
+method: GET
+queryParams:
+  trip_id: "2"
+body:
+  type: json
+  content: '{"catch_value":35000} //crew3 (user 4) is on trip 1 only: used to test
+    the 403 for rule 4'
+order: 16000

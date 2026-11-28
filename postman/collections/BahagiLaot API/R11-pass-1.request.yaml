@@ -1,0 +1,10 @@
+$kind: http-request
+name: R11-pass
+url: http://localhost/it304-3c-baluyos-laine-joy/api/shares.php?trip_id=1
+method: GET
+queryParams:
+  trip_id: "1"
+body:
+  type: json
+  content: '{"trip_id":1} //the shares are computed by PHP, save'
+order: 1000

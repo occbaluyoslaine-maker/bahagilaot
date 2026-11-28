@@ -1,0 +1,7 @@
+$kind: http-request
+url: http://localhost/it304-3c-baluyos-laine-joy/api/trip.php
+method: GET
+body:
+  type: json
+  content: '{"username":"crew3","password":"password123"}'
+order: 23000

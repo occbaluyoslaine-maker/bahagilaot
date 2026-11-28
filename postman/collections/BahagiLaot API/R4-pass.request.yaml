@@ -1,0 +1,9 @@
+$kind: http-request
+url: http://localhost/it304-3c-baluyos-laine-joy/api/expenses.php?trip_id=1
+method: GET
+queryParams:
+  trip_id: "1"
+body:
+  type: json
+  content: '{"catch_value":35000} //crew sees only trips he joined'
+order: 17000

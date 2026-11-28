@@ -1,0 +1,7 @@
+$kind: http-request
+url: http://localhost/it304-3c-baluyos-laine-joy/api/trip.php
+method: POST
+body:
+  type: json
+  content: '{"trip_date":"2026-11-20","catch_value":40000}//catch_value above 0'
+order: 13000

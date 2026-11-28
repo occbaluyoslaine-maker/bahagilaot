@@ -1,0 +1,7 @@
+$kind: http-request
+url: http://localhost/it304-3c-baluyos-laine-joy/api/expenses.php
+method: POST
+body:
+  type: json
+  content: '{"trip_id":1,"expenses_type":"repairs","amount":999999}'
+order: 8000

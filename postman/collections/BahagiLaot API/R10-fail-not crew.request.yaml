@@ -1,0 +1,7 @@
+$kind: http-request
+url: http://localhost/it304-3c-baluyos-laine-joy/api/crew.php
+method: POST
+body:
+  type: json
+  content: '{"trip_id":2,"crew_id":1,"role":"deckhand","share_parts":1} //not crew'
+order: 4000

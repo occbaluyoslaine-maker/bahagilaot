@@ -1,0 +1,9 @@
+$kind: http-request
+url: http://localhost/it304-3c-baluyos-laine-joy/api/trip.php?id=999
+method: PUT
+queryParams:
+  id: "999"
+body:
+  type: json
+  content: '{"catch_value":35000}'
+order: 18000
